@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xingômetro — Modo Inferno</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#1e1e1e;--line:#393939;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;background:radial-gradient(circle at top,#401010,#111 55%);color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;align-items:center}
+main{width:min(100%,480px);display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 35px #0006}
+header{text-align:center}
+.emoji{font-size:48px}
+h1{font-size:30px;margin:6px 0}
+.subtitle{color:#ff7777;font-weight:800;letter-spacing:2px}
+label{display:block;font-size:13px;font-weight:800;margin:8px 0}
+input,select{width:100%;padding:14px;border:1px solid #555;border-radius:12px;background:#111;color:white;font-size:16px}
+button{border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:900;cursor:pointer}
+.play{background:var(--red);color:white;font-size:22px;width:100%;margin-top:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.secondary{background:#303030;color:white;border:1px solid #555}
+.result{min-height:130px;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:900;line-height:1.4;padding:16px 4px;overflow-wrap:anywhere}
+small{color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <header class="panel">
+  <div class="emoji">🔥💀🔥</div>
+  <h1>XINGÔMETRO</h1>
+  <div class="subtitle">MODO INFERNO</div>
+  <p>Uma máquina de zoeira entre amigos 😂</p>
+ </header>
+ <section class="panel">
+  <label for="name">NOME DO AMIGO</label>
+  <input id="name" maxlength="25" placeholder="Digite o nome...">
+  <label for="level">NÍVEL</label>
+  <select id="level">
+   <option value="0">Pesado</option>
+   <option value="1">Infernal</option>
+   <option value="2">Apocalipse</option>
+  </select>
+  <div class="result" id="result" aria-live="polite">Quem vai ser a vítima? 😂</div>
+  <button class="play" id="play">▶ PLAY</button>
+  <div class="actions">
+   <button class="secondary" id="copy">📋 Copiar</button>
+   <button class="secondary" id="share">📲 Compartilhar</button>
+  </div>
+ </section>
+ <small>Brincadeira: use apenas com amigos que também curtem esse tipo de zoeira.</small>
+</main>
+<script>
+const phrases = [
+ [
+  '{n}, seu Zé buceta desgraçado!',
+  '{n}, seu infeliz do caralho!',
+  '{n}, seu arrombado sem futuro!',
+  '{n}, seu imundo do caralho!',
+  '{n}, seu desgraçado miserável!',
+  '{n}, seu pedaço de bosta ambulante!',
+  '{n}, seu encosto do inferno!',
+  '{n}, seu projeto de gente malfeito!'
+ ],
+ [
+  '{n}, seu Zé buceta desgraçado, vai arrumar o que fazer!',
+  '{n}, seu infeliz do caralho, até o capeta perdeu a paciência!',
+  '{n}, seu arrombado sem futuro, desastre ambulante!',
+  '{n}, seu imundo do caralho, encosto de primeira!',
+  '{n}, seu pedaço de bosta ambulante, edição limitada do inferno!'
+ ],
+ [
+  '{n}, seu desgraçado miserável, calamidade com pernas!',
+  '{n}, seu encosto do inferno, até o capeta te bloqueou!',
+  '{n}, seu projeto de gente malfeito, erro de fabricação do universo!',
+  '{n}, seu Zé buceta, patrimônio mundial da desgraça!'
+ ]
+];
+let last = '';
+const nameInput = document.querySelector('#name');
+const result = document.querySelector('#result');
+document.querySelector('#play').addEventListener('click', () => {
+ const name = nameInput.value.trim();
+ if (!name) { result.textContent = 'DIGITA O NOME PRIMEIRO! 😂'; nameInput.focus(); return; }
+ const choices = phrases[Number(document.querySelector('#level').value)].filter(p => p !== last);
+ last = (choices[Math.floor(Math.random() * choices.length)] || phrases[0][0]).replaceAll('{n}', name.toUpperCase());
+ result.textContent = last;
+});
+document.querySelector('#copy').addEventListener('click', async () => {
+ if (!last) { result.textContent = 'APERTE PLAY PRIMEIRO!'; return; }
+ try { await navigator.clipboard.writeText(last); document.querySelector('#copy').textContent = 'Copiado! ✓'; }
+ catch { result.textContent = last + ' (selecione para copiar)'; }
+});
+document.querySelector('#share').addEventListener('click', async () => {
+ if (!last) { result.textContent = 'APERTE PLAY PRIMEIRO!'; return; }
+ if (navigator.share) {
+  try { await navigator.share({title:'Xingômetro — Modo Inferno', text:last}); } catch {}
+ } else {
+  try { await navigator.clipboard.writeText(last); document.querySelector('#share').textContent = 'Copiado! ✓'; }
+  catch { result.textContent = last; }
+ }
+});
+</script>
+</body>
+</html>
